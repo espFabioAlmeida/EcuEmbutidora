@@ -69,4 +69,13 @@ EMERGENCIA_1 e EMERGENCIA_2: 0=normal e 1=emergência acionada. <br>
 FALHA_GNSS: 0=normal, 1=sem posição gnss, mas funcionando e 2=mal funcionamento do modulo. <br>
 FALHA_MODULO_POTENCIA, FALHA_MOTOR_CAN, FALHA_PLMUG: 0=normal e 1=módulo não responde, problema físico. <br>
 <br>
-Comando 2: 
+Comando 2: $,02,MATERIAL_POR_MIN,PERCENTUAL_MOTOR,HORARIO,DATA, <br>
+MATERIAL_POR_MIN: Valor do material por minuto. Até 9 dígitos. <br>
+PERCENTUAL_MOTOR: Percentual do motor no formato 123 (12,3%). O valor mínimo de ver 100 (10%). <br>
+HORARIO: Horario no formato HH:MM:SS (separar com ':') <br>
+DATA: Data no formato DD/MM/AA (separar com '/') <br>
+Resposta: Mesmo formato do que foi enviado. <br>
+<br>
+Comando 3: $,03, (Configurações salvas) <br>
+Resposta: Mesmo formato do comando 2. <br>
+<br>
