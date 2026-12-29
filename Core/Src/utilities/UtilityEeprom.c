@@ -134,23 +134,71 @@ uint8_t readExternalEeprom(uint8_t device, uint16_t address) {
 	return data;
 }
 /*==============================================================================
-WRITE EEPROM CONFIGURACOES
+SALVAR CONFIGURAÇÕES
 ==============================================================================*/
-void writeEepromConfiguracoes() {
+void salvarConfiguracoes() {
+	static uint32_t ultimoMaterialPorMinuto = 0xFFFFFFFF;
+	static uint16_t ultimovelocidadeMotorHidraulicoPercentual = 0xFFFF;
 
+	if(ultimoMaterialPorMinuto != materialPorMinuto) {
+		writeExternalEeprom(0, 3, make8(materialPorMinuto, 3));
+		writeExternalEeprom(0, 4, make8(materialPorMinuto, 2));
+		writeExternalEeprom(0, 5, make8(materialPorMinuto, 1));
+		writeExternalEeprom(0, 6, make8(materialPorMinuto, 0));
+		ultimoMaterialPorMinuto = materialPorMinuto;
+
+		materialPorSegundo = materialPorMinuto / 60;
+	}
+
+	if(ultimovelocidadeMotorHidraulicoPercentual != velocidadeMotorHidraulicoPercentual) {
+		writeExternalEeprom(0, 7, make8(velocidadeMotorHidraulicoPercentual, 1));
+		writeExternalEeprom(0, 8, make8(velocidadeMotorHidraulicoPercentual, 0));
+		ultimovelocidadeMotorHidraulicoPercentual = velocidadeMotorHidraulicoPercentual;
+	}
+}
+/*==============================================================================
+SALVAR ENCHIMENTO
+==============================================================================*/
+void salvarEnchimento() {
+	static uint8_t ultimoFlagEnchimento = 0xFF;
+	
+	if(ultimoFlagEnchimento != flagEnchimento) {
+		writeExternalEeprom(0, 1, flagEnchimento);
+		ultimoFlagEnchimento = flagEnchimento;
+	}
+}
+/*==============================================================================
+SALVAR TIPO SEMENTE
+==============================================================================*/
+void salvarTipoSemente() {
+	static uint8_t ultimoTipoSementePLMUG = 0xFF;
+
+	if(ultimoTipoSementePLMUG != tipoSementePLMUG) {
+		writeExternalEeprom(0, 2, tipoSementePLMUG);
+		ultimoTipoSementePLMUG = tipoSementePLMUG;
+	}
 }
 /*==============================================================================
 WRITE ALL EEPROM
 ==============================================================================*/
 void writeAllEeprom() {
-	writeEepromConfiguracoes();
+	salvarConfiguracoes();
+	salvarTipoSemente();
+	salvarEnchimento();
 }
 /*==============================================================================
 READ EEPROM
 ==============================================================================*/
 void readEeprom() {
 	if(HAL_I2C_IsDeviceReady(&hi2c1, EEPROM_ADDR_0 + 1, 10, 100)) {
-		//setpointAdubo = make16(readExternalEeprom(0, 1), readExternalEeprom(0, 2));
+		flagEnchimento = readExternalEeprom(0, 1);	
+		tipoSementePLMUG = readExternalEeprom(0, 2);
+
+		materialPorMinuto = make32(readExternalEeprom(0, 3), readExternalEeprom(0, 4), 
+			readExternalEeprom(0, 5), readExternalEeprom(0, 6));
+		materialPorSegundo = materialPorMinuto / 60;
+
+		velocidadeMotorHidraulicoPercentual = make16(readExternalEeprom(0, 7), readExternalEeprom(0, 8));
 	}
 }
 /*==============================================================================
@@ -158,7 +206,11 @@ APAGA EEPROM
 ==============================================================================*/
 void apagaEeprom() {
 	if(HAL_I2C_IsDeviceReady(&hi2c1, EEPROM_ADDR_0 + 1, 10, 100)) {
-
+		flagEnchimento = false;
+		tipoSementePLMUG = SOJA;
+		materialPorMinuto = 0;
+		materialPorSegundo = 0;
+		velocidadeMotorHidraulicoPercentual = MINIMO_VELOCIDADE_MOTOR;
 
 		writeExternalEeprom(0, 0, EEPROM_INICIALIZADA);
 		writeAllEeprom();

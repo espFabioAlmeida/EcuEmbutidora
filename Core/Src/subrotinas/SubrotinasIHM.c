@@ -123,17 +123,16 @@ static void recebeAtualizacoes(int16_t offset) {
             if(!flagEnchimento) {
                 flagEnchimento = true;  
                 zeraTotalizador();
-                //TODO SALVAR ENCHIMENTO
             }
             break;
 
         case ENCHIMENTO_FINALZIAR:
             if(flagEnchimento) {
                 flagEnchimento = false;
-                //TODO SALVAR ENCHIMENTO
             }
             break;
     }
+    salvarEnchimento();
 
     if(bufferIHM[offset + 7] == '1') {
         flagMotorRosca = true;
@@ -151,7 +150,7 @@ static void recebeAtualizacoes(int16_t offset) {
     if(tipoSementePLMUG >= ERRO_SEMENTES_PLMUG) {
         tipoSementePLMUG = SOJA; // Define soja caso de erro
     }
-    //TODO SALVAR SEMENTES
+    salvarTipoSemente();
 
     enviaRespostaIHM(1);
 }
@@ -171,7 +170,6 @@ static void recebeConfiguracoes(int16_t offset) {
             i = TAMANHO_BUFFER_IHM; // Sai do loop após encontrar o primeiro caractere não numérico
         }
     }
-    //TODO SALVAR materialPorMinuto
 
     velocidadeMotorHidraulicoPercentual = 0;
 
@@ -184,7 +182,7 @@ static void recebeConfiguracoes(int16_t offset) {
             i = TAMANHO_BUFFER_IHM; // Sai do loop após encontrar o primeiro caractere não numérico
         }
     }
-    //TODO SALVAR velocidadeMotorHidraulicoPercentual
+    salvarConfiguracoes();
 
     for(uint8_t i = 0; i < 6; i++) {
         for(uint16_t i = offset + 1; i < TAMANHO_BUFFER_IHM; i++) {
