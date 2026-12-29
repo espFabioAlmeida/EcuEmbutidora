@@ -38,15 +38,15 @@ void converteGPSGoogleMaps() {
     ) / 3600;
 
     // Separa parte inteira e decimal
-    posicaoAtualGoogleMaps->latitudeInteiro = latitude / GPS_ESCALA_DECIMAL;
-    posicaoAtualGoogleMaps->latitudeDecimal = latitude % GPS_ESCALA_DECIMAL;
+    posicaoAtualGoogleMaps.latitudeInteiro = latitude / GPS_ESCALA_DECIMAL;
+    posicaoAtualGoogleMaps.latitudeDecimal = latitude % GPS_ESCALA_DECIMAL;
 
-    posicaoAtualGoogleMaps->longitudeInteiro = longitude / GPS_ESCALA_DECIMAL;
-    posicaoAtualGoogleMaps->longitudeDecimal = longitude % GPS_ESCALA_DECIMAL;
+    posicaoAtualGoogleMaps.longitudeInteiro = longitude / GPS_ESCALA_DECIMAL;
+    posicaoAtualGoogleMaps.longitudeDecimal = longitude % GPS_ESCALA_DECIMAL;
 
     // Identifica hemisférios
-    posicaoAtualGoogleMaps->isNorte = (posicaoAtualGNSS.hemisferio == 'N') ? 1 : 0;
-    posicaoAtualGoogleMaps->isLeste = (posicaoAtualGNSS.indicadorWE == 'E') ? 1 : 0;
+    posicaoAtualGoogleMaps.isNorte = (posicaoAtualGNSS.hemisferio == 'N') ? 1 : 0;
+    posicaoAtualGoogleMaps.isLeste = (posicaoAtualGNSS.indicadorWE == 'E') ? 1 : 0;
 }
 /*==============================================================================
 TRANSFORMA FRACAO DE MINUTOS PARA SEGUNDOS
