@@ -187,8 +187,10 @@ extern uint16_t
 
 extern uint32_t
 	canTxMailbox,
-
-	totalizadorMaterial;
+	materialPorMinuto,
+ 	materialPorSegundo,
+	totalizadorMaterial,
+	totalizadorMaterialGramas;
 
 
 extern uint8_t

@@ -123,8 +123,11 @@ uint16_t
 
 uint32_t
 	canTxMailbox = 0,
+  materialPorMinuto = 0,
+  materialPorSegundo = 0,
 
-	totalizadorMaterial = 0;
+	totalizadorMaterial = 0,
+  totalizadorMaterialGramas = 0;
 
 
 uint8_t

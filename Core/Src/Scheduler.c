@@ -68,6 +68,8 @@ void tarefas1s() {
 	static uint8_t conta3s = 0;
 	toggle(LED_CPU_GPIO_Port, LED_CPU_Pin);
 
+	incrementaTotalizador();
+
 	if(contadorTimeoutModuloPotencia) {
 		contadorTimeoutModuloPotencia --;
 	}

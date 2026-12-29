@@ -7,6 +7,20 @@
 #include "main.h"
 #include "global.h"
 /*==============================================================================
+INCREMENTA O TOTALIZADOR
+==============================================================================*/
+void incrementaTotalizador() { //Deve chamar a função a cada 1s
+    if(flagEnchimento && statusSensorRosca == SENSOR_ROSCA_COM_MATERIAL) {
+        totalizadorMaterialGramas += materialPorSegundo;
+
+        if(totalizadorMaterialGramas >= 1000) {
+            totalizadorMaterial += totalizadorMaterialGramas / 1000;
+            totalizadorMaterialGramas %= 1000;
+        }
+    }
+
+}
+/*==============================================================================
 CALCULA ACIONAMENTO MOTOR HIDRAULICO
 ==============================================================================*/
 uint16_t calculaAcionamentoMotorHidraulico() {
