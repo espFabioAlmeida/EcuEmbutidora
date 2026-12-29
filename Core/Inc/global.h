@@ -26,6 +26,7 @@ enum BOOL {
 
 #define TIMEOUT_REDE_CAN				10
 #define TIMEOUT_PLMUG					30
+#define TIMEOUT_GNSS					15
 
 
 enum COMANDO_ENCHIMENTO {
@@ -94,7 +95,27 @@ typedef struct {
 	uint16_t longitudeInteiro;
 	uint32_t longitudeDecimal;
 	uint8_t	 isLeste;
-} PosicaoGPSTypedef;
+} PosicaoGPSGoogleMapsTypedef;
+
+typedef struct {
+  uint16_t latitudeGraus;
+  uint16_t latitudeMinutos;
+  uint32_t latitudeSegundos;
+  uint16_t longitudeGraus;
+  uint16_t longitudeMinutos;
+  uint32_t longitudeSegundos;
+  char hemisferio; //N ou  S
+  char indicadorWE; //W ou E
+} CoordenadasTypeDef;
+
+typedef struct {
+	uint8_t hora;
+	uint8_t minuto;
+	uint8_t segundo;
+	uint8_t dia;
+	uint8_t mes;
+	uint8_t ano;
+} DataHoraGNSSTypeDef;
 
 extern CAN_HandleTypeDef hcan1;
 extern I2C_HandleTypeDef hi2c1;
@@ -107,8 +128,14 @@ extern UART_HandleTypeDef huart6;
 extern CAN_TxHeaderTypeDef	canTxHeader;
 extern CAN_RxHeaderTypeDef	canRxHeader;
 
-extern PosicaoGPSTypedef
-	posicaoAtual;
+extern PosicaoGPSGoogleMapsTypedef
+	posicaoAtualGoogleMaps;
+
+extern CoordenadasTypeDef
+	posicaoAtualGNSS;
+
+extern DataHoraGNSSTypeDef
+	dataHoraAtualGNSS;
 
 extern uint8_t
 	flagPacoteCAN,
@@ -141,6 +168,7 @@ extern uint8_t
 
 	contadorTimeoutModuloPotencia,
 	contadorTimeoutPLMUG,
+	contadorTimeoutGNSS,
 
 	tamanhoPacoteRecebidoPLMUG,
 

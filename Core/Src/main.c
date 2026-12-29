@@ -64,8 +64,14 @@ DMA_HandleTypeDef hdma_usart6_rx;
 CAN_TxHeaderTypeDef	canTxHeader;
 CAN_RxHeaderTypeDef	canRxHeader;
 
-PosicaoGPSTypedef
-	posicaoAtual;
+PosicaoGPSGoogleMapsTypedef
+	posicaoAtualGoogleMaps;
+
+CoordenadasTypeDef
+	posicaoAtualGNSS;
+
+DataHoraGNSSTypeDef
+	dataHoraAtualGNSS;
 
 uint8_t
 	flagPacoteCAN = false,
@@ -98,6 +104,7 @@ uint8_t
 
   contadorTimeoutModuloPotencia = TIMEOUT_REDE_CAN,
   contadorTimeoutPLMUG = TIMEOUT_PLMUG,
+  contadorTimeoutGNSS = TIMEOUT_GNSS,
 
 	tamanhoPacoteRecebidoPLMUG = 0,
 
@@ -312,6 +319,9 @@ int main(void)
   //TODO verificaEeprom();
   //readEeprom();
 
+  zeraDadosGNSS();
+  converteGPSGoogleMaps();
+
   HAL_UARTEx_ReceiveToIdle_DMA(&huart6, &bufferIHM, TAMANHO_BUFFER_IHM);
   HAL_UARTEx_ReceiveToIdle_DMA(&huart2, &bufferGNSS, TAMANHO_BUFFER_GNSS);
   HAL_UARTEx_ReceiveToIdle_DMA(&huart1, &bufferPLMUG, TAMANHO_BUFFER_PLMUG);
@@ -333,6 +343,8 @@ int main(void)
       enviaPLMUG();
     }
     recebePLMUG();
+
+    recebeGNSS();
 
     /* USER CODE END WHILE */
 
