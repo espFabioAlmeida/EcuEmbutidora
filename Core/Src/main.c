@@ -73,6 +73,7 @@ uint8_t
 	flagPacoteIHM = false,
 	flagPacoteGNSS = false,
 	flagPacotePLMUG = false,
+  flagEnviaPacotePLMUG = false,
 	flagLedCAN1 = false,
 	flagLedIHM = false,
   flagLedPLMUG = false,
@@ -95,7 +96,13 @@ uint8_t
 
 	tipoSementePLMUG = SOJA,
 
-  contadorTimeoutModuloPotencia = TIMEOUT_REDE_CAN;
+  contadorTimeoutModuloPotencia = TIMEOUT_REDE_CAN,
+  contadorTimeoutPLMUG = TIMEOUT_PLMUG,
+
+	tamanhoPacoteRecebidoPLMUG = 0,
+
+  crcMsb = 0xFF,
+  crcLsb = 0xFF;
 
 uint16_t
 	temperatura = 20,
@@ -156,9 +163,10 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size) {
 	if(huart->Instance == USART1) { //PLMUG
 		if(Size) {
 			flagPacotePLMUG = true;
+			tamanhoPacoteRecebidoPLMUG = Size;
 		}
 		else {
-			//TODO apagaBufferIHM();
+			apagaBufferPLMUG();
 		}
 
 		return;
@@ -169,7 +177,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size) {
 			flagPacoteGNSS = true;
 		}
 		else {
-			//TODO apagaBufferIHM();
+			apagaBufferGNSS();
 		}
 
 		return;
@@ -180,7 +188,7 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size) {
     		flagPacoteIHM = true;
     	}
     	else {
-    		//TODO apagaBufferIHM();
+    		apagaBufferIHM();
     	}
     }
 }
@@ -320,6 +328,11 @@ int main(void)
     }
     recebePacoteCAN();
 
+    if(flagEnviaPacotePLMUG) {
+      flagEnviaPacotePLMUG = false;
+      enviaPLMUG();
+    }
+    recebePLMUG();
 
     /* USER CODE END WHILE */
 

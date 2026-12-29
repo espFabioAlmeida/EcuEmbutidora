@@ -65,10 +65,21 @@ void tarefas100ms() {
 TAREFAS 1s
 ==============================================================================*/
 void tarefas1s() {
+	static uint8_t conta3s = 0;
 	toggle(LED_CPU_GPIO_Port, LED_CPU_Pin);
 
 	if(contadorTimeoutModuloPotencia) {
 		contadorTimeoutModuloPotencia --;
+	}
+
+	if(contadorTimeoutPLMUG) {
+		contadorTimeoutPLMUG --;
+	}
+
+	conta3s ++;
+	if(conta3s >= 3) {
+		conta3s = 0;
+		flagEnviaPacotePLMUG = true;
 	}
 }
 /*==============================================================================

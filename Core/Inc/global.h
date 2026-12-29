@@ -25,8 +25,7 @@ enum BOOL {
 #define MINIMO_VELOCIDADE_MOTOR			100
 
 #define TIMEOUT_REDE_CAN				10
-#define TIMEOUT_CALIBRACAO_MATERIAL		600
-#define TIMEOUT_FALHA_ESTEIRA			5
+#define TIMEOUT_PLMUG					30
 
 
 enum COMANDO_ENCHIMENTO {
@@ -117,6 +116,7 @@ extern uint8_t
 	flagPacoteIHM,
 	flagPacoteGNSS,
 	flagPacotePLMUG,
+	flagEnviaPacotePLMUG,
 	flagLedCAN1,
 	flagLedIHM,
 	flagLedPLMUG,
@@ -139,7 +139,13 @@ extern uint8_t
 
 	tipoSementePLMUG,
 
-	contadorTimeoutModuloPotencia;
+	contadorTimeoutModuloPotencia,
+	contadorTimeoutPLMUG,
+
+	tamanhoPacoteRecebidoPLMUG,
+
+	crcMsb,
+	crcLsb;
 
 extern uint16_t
 	temperatura,
