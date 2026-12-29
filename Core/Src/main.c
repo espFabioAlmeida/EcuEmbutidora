@@ -21,7 +21,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "global.h"
+#include "string.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,6 +47,8 @@ I2C_HandleTypeDef hi2c1;
 
 IWDG_HandleTypeDef hiwdg;
 
+RTC_HandleTypeDef hrtc;
+
 TIM_HandleTypeDef htim2;
 TIM_HandleTypeDef htim3;
 
@@ -53,10 +56,69 @@ UART_HandleTypeDef huart8;
 UART_HandleTypeDef huart1;
 UART_HandleTypeDef huart2;
 UART_HandleTypeDef huart6;
+DMA_HandleTypeDef hdma_usart1_rx;
 DMA_HandleTypeDef hdma_usart2_rx;
 DMA_HandleTypeDef hdma_usart6_rx;
 
 /* USER CODE BEGIN PV */
+CAN_TxHeaderTypeDef	canTxHeader;
+CAN_RxHeaderTypeDef	canRxHeader;
+
+PosicaoGPSTypedef
+	posicaoAtual;
+
+uint8_t
+	flagPacoteCAN = false,
+	flagEnviaPacoteCAN = false,
+	flagPacoteIHM = false,
+	flagPacoteGNSS = false,
+	flagPacotePLMUG = false,
+	flagLedCAN1 = false,
+	flagLedIHM = false,
+
+	flagEnchimento = false,
+	flagMotorRosca = false,
+
+	flagEmergencia1 = false,
+	flagEmergencia2 = false,
+	flagFalhaModuloPotencia = false,
+	flagFalhaMotorCAN = false,
+	flagFalhaPLMUG = false;
+
+uint8_t
+	comandoMotorHidraulico = MOTOR_HIDRAULICO_AUTOMATICO,
+
+	statusSensorRosca = SENSOR_ROSCA_SEM_MATERIAL,
+	statusMotorHidraulico = MOTOR_HIDRAULICO_PARADO,
+	statusGNSS = GNSS_SEM_POSICAO,
+
+	tipoSementePLMUG = SOJA;
+
+uint16_t
+	temperatura = 20,
+	umidade = 10,
+
+	velocidadeMotorHidraulicoPercentual = MINIMO_VELOCIDADE_MOTOR,
+	velocidadeMotorHidraulico = 409;
+
+uint32_t
+	canTxMailbox = 0,
+
+	totalizadorMaterial = 0;
+
+
+uint8_t
+	canTxBuffer[8],
+	canRxBuffer[8];
+
+char
+	bufferIHM[TAMANHO_BUFFER_IHM],
+	bufferEnviaIHM[TAMANHO_BUFFER_IHM],
+
+	bufferGNSS[TAMANHO_BUFFER_GNSS],
+
+	bufferPLMUG[TAMANHO_BUFFER_PLMUG],
+	bufferEnviaPLMUG[TAMANHO_BUFFER_PLMUG];
 
 /* USER CODE END PV */
 
@@ -73,12 +135,117 @@ static void MX_UART8_Init(void);
 static void MX_USART1_UART_Init(void);
 static void MX_USART2_UART_Init(void);
 static void MX_USART6_UART_Init(void);
+static void MX_RTC_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
+	if(htim == &htim3) {
+		schedulerEngine();
+	}
+}
+
+void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size) {
+	if(huart->Instance == USART1) { //PLMUG
+		if(Size) {
+			flagPacotePLMUG = true;
+		}
+		else {
+			//TODO apagaBufferIHM();
+		}
+
+		return;
+	}
+
+	if(huart->Instance == USART2) { //GNSS
+		if(Size) {
+			flagPacoteGNSS = true;
+		}
+		else {
+			//TODO apagaBufferIHM();
+		}
+
+		return;
+	}
+
+    if(huart->Instance == USART6) { //IHM
+    	if(Size && bufferIHM[Size - 1] == 0x0A) {
+    		flagPacoteIHM = true;
+    	}
+    	else {
+    		//TODO apagaBufferIHM();
+    	}
+    }
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart) {
+	static uint8_t uart1_error_count = 0;
+	static uint8_t uart2_error_count = 0;
+	static uint8_t uart6_error_count = 0;
+	uint16_t uart1_error_code = 0;
+	uint16_t uart2_error_code = 0;
+	uint16_t uart6_error_code = 0;
+
+    if(huart->Instance == USART1) {
+        uart1_error_count ++;
+        uart1_error_code = HAL_UART_GetError(huart); //apenas debugger
+
+        reiniciarUART1();
+        return;
+    }
+
+    if(huart->Instance == USART2) {
+      uart2_error_count ++;
+      uart2_error_code = HAL_UART_GetError(huart); //apenas debugger
+
+      reiniciarUART2();
+      return;
+    }
+
+    if(huart->Instance == USART6) {
+      uart6_error_count ++;
+      uart6_error_code = HAL_UART_GetError(huart); //apenas debugger
+
+      reiniciarUART6();
+	  }
+}
+
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hCan) {
+	if(hCan == &hcan1) {
+		HAL_CAN_GetRxMessage(&hcan1, CAN_RX_FIFO0, &canRxHeader, canRxBuffer);
+		flagPacoteCAN = true;
+	}
+}
+
+void delayMicro(uint32_t tempo) {
+	__HAL_TIM_SET_COUNTER(&htim2, 0);
+	while(__HAL_TIM_GET_COUNTER(&htim2) < tempo) {
+	}
+}
+
+void reiniciaWatchDog() {
+	HAL_IWDG_Refresh(&hiwdg);
+}
+
+
+/*
+void verificarErroUART7() { //por enquanto sem função específica, apenas verifica via debugger
+	uint8_t estaOk = false;
+
+	if (__HAL_DMA_GET_COUNTER(huart7.hdmarx) > 0 &&
+	    huart7.hdmarx->Instance->CR & DMA_SxCR_EN) {
+	    // DMA habilitado e com transferências restantes.
+		estaOk = true;
+	}
+	else {
+	    // DMA desabilitado ou sem transferências restantes.
+		estaOk = false;
+	}
+}*/
 
 /* USER CODE END 0 */
 
@@ -121,7 +288,22 @@ int main(void)
   MX_USART1_UART_Init();
   MX_USART2_UART_Init();
   MX_USART6_UART_Init();
+  MX_RTC_Init();
   /* USER CODE BEGIN 2 */
+
+  HAL_CAN_Start(&hcan1);
+  HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
+  //Alterações no CAN INIT
+
+  HAL_TIM_Base_Start(&htim2); //Timer do delay us
+  HAL_TIM_Base_Start_IT(&htim3); //Timer do Scheduller
+
+  //TODO verificaEeprom();
+  //readEeprom();
+
+  HAL_UARTEx_ReceiveToIdle_DMA(&huart6, &bufferIHM, TAMANHO_BUFFER_IHM);
+  HAL_UARTEx_ReceiveToIdle_DMA(&huart2, &bufferGNSS, TAMANHO_BUFFER_GNSS);
+  HAL_UARTEx_ReceiveToIdle_DMA(&huart1, &bufferPLMUG, TAMANHO_BUFFER_PLMUG);
 
   /* USER CODE END 2 */
 
@@ -153,8 +335,10 @@ void SystemClock_Config(void)
   /** Initializes the RCC Oscillators according to the specified parameters
   * in the RCC_OscInitTypeDef structure.
   */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_LSI|RCC_OSCILLATORTYPE_HSE;
+  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_LSI|RCC_OSCILLATORTYPE_HSE
+                              |RCC_OSCILLATORTYPE_LSE;
   RCC_OscInitStruct.HSEState = RCC_HSE_ON;
+  RCC_OscInitStruct.LSEState = RCC_LSE_ON;
   RCC_OscInitStruct.LSIState = RCC_LSI_ON;
   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
@@ -198,6 +382,13 @@ static void MX_CAN1_Init(void)
 {
 
   /* USER CODE BEGIN CAN1_Init 0 */
+	//calculo da configuração de velocidade
+	//http://www.bittiming.can-wiki.info/
+	//Selecionar ST e colocar a velocidade do clock (do APB1 ou do barramento correspondente a CAN)
+	//gerar tabela e pegar os calores de prescaler, seg1 e seg2
+	CAN_FilterTypeDef  sFilterConfig; //Inserido
+
+	//hcan.Init.AutoRetransmission = ENABLE; --> Deve estar em ENABLE
 
   /* USER CODE END CAN1_Init 0 */
 
@@ -221,6 +412,26 @@ static void MX_CAN1_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN CAN1_Init 2 */
+  //Inserido abaixo
+
+  sFilterConfig.FilterBank = 0;
+  sFilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;
+  sFilterConfig.FilterScale = CAN_FILTERSCALE_32BIT;
+  sFilterConfig.FilterIdHigh = 0x0000;
+  sFilterConfig.FilterIdLow = 0x0000;
+  sFilterConfig.FilterMaskIdHigh = 0x0000;
+  sFilterConfig.FilterMaskIdLow = 0x0000;
+  sFilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0;
+  sFilterConfig.FilterActivation = ENABLE;
+  sFilterConfig.SlaveStartFilterBank = 14;
+
+  if(HAL_CAN_ConfigFilter(&hcan1, &sFilterConfig) != HAL_OK) {
+	  Error_Handler();
+  }
+
+  if(HAL_CAN_Start(&hcan1) != HAL_OK) {
+	  Error_Handler();
+  }
 
   /* USER CODE END CAN1_Init 2 */
 
@@ -290,7 +501,7 @@ static void MX_IWDG_Init(void)
 
   /* USER CODE END IWDG_Init 1 */
   hiwdg.Instance = IWDG;
-  hiwdg.Init.Prescaler = IWDG_PRESCALER_4;
+  hiwdg.Init.Prescaler = IWDG_PRESCALER_64;
   hiwdg.Init.Reload = 4095;
   if (HAL_IWDG_Init(&hiwdg) != HAL_OK)
   {
@@ -299,6 +510,69 @@ static void MX_IWDG_Init(void)
   /* USER CODE BEGIN IWDG_Init 2 */
 
   /* USER CODE END IWDG_Init 2 */
+
+}
+
+/**
+  * @brief RTC Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_RTC_Init(void)
+{
+
+  /* USER CODE BEGIN RTC_Init 0 */
+
+  /* USER CODE END RTC_Init 0 */
+
+  RTC_TimeTypeDef sTime = {0};
+  RTC_DateTypeDef sDate = {0};
+
+  /* USER CODE BEGIN RTC_Init 1 */
+
+  /* USER CODE END RTC_Init 1 */
+
+  /** Initialize RTC Only
+  */
+  hrtc.Instance = RTC;
+  hrtc.Init.HourFormat = RTC_HOURFORMAT_24;
+  hrtc.Init.AsynchPrediv = 127;
+  hrtc.Init.SynchPrediv = 255;
+  hrtc.Init.OutPut = RTC_OUTPUT_DISABLE;
+  hrtc.Init.OutPutPolarity = RTC_OUTPUT_POLARITY_HIGH;
+  hrtc.Init.OutPutType = RTC_OUTPUT_TYPE_OPENDRAIN;
+  if (HAL_RTC_Init(&hrtc) != HAL_OK)
+  {
+    Error_Handler();
+  }
+
+  /* USER CODE BEGIN Check_RTC_BKUP */
+  return; //não permite reiniciar a data/hora
+  /* USER CODE END Check_RTC_BKUP */
+
+  /** Initialize RTC and set the Time and Date
+  */
+  sTime.Hours = 0x0;
+  sTime.Minutes = 0x0;
+  sTime.Seconds = 0x0;
+  sTime.DayLightSaving = RTC_DAYLIGHTSAVING_NONE;
+  sTime.StoreOperation = RTC_STOREOPERATION_RESET;
+  if (HAL_RTC_SetTime(&hrtc, &sTime, RTC_FORMAT_BCD) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  sDate.WeekDay = RTC_WEEKDAY_MONDAY;
+  sDate.Month = RTC_MONTH_JANUARY;
+  sDate.Date = 0x1;
+  sDate.Year = 0x0;
+
+  if (HAL_RTC_SetDate(&hrtc, &sDate, RTC_FORMAT_BCD) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN RTC_Init 2 */
+
+  /* USER CODE END RTC_Init 2 */
 
 }
 
@@ -541,6 +815,9 @@ static void MX_DMA_Init(void)
   /* DMA2_Stream1_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA2_Stream1_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA2_Stream1_IRQn);
+  /* DMA2_Stream2_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA2_Stream2_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(DMA2_Stream2_IRQn);
 
 }
 

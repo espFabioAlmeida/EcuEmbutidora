@@ -1,0 +1,167 @@
+/*
+ * global.h
+ *
+ *  Created on: Aug 23, 2023
+ *      Author: User
+ */
+
+#ifndef INC_GLOBAL_H_
+#define INC_GLOBAL_H_
+
+#define VERSAO_FIRMWARE 1
+#define SUBVERSAO_FIRMWARE 0
+
+#include <stdint.h>
+
+enum BOOL {
+	false,
+	true
+};
+
+#define TAMANHO_BUFFER_IHM 				256
+#define TAMANHO_BUFFER_PLMUG			32
+#define TAMANHO_BUFFER_GNSS				1024
+
+#define MINIMO_VELOCIDADE_MOTOR			100
+
+#define TIMEOUT_MODULO_POTENCIA			10
+#define TIMEOUT_CALIBRACAO_MATERIAL		600
+#define TIMEOUT_FALHA_ESTEIRA			5
+
+
+enum COMANDO_ENCHIMENTO {
+	ENCHIMENTO_SEM_ALTERACAO,
+	ENCHIMENTO_INICIAR,
+	ENCHIMENTO_FINALZIAR,
+
+	ERRO_COMANDO_ENCHIMENTO
+};
+
+enum COMANDO_MOTOR_ROSCA {
+	MOTOR_ROSCA_DESLIGAR,
+	MOTOR_ROSCA_LIGAR,
+
+	ERRO_COMANDO_MOTOR_ROSCA
+};
+
+enum COMANDO_MOTOR_HIDRAULICO {
+	MOTOR_HIDRAULICO_AUTOMATICO,
+	MOTOR_HIDRAULICO_PARAR,
+	MOTOR_HIDRAULICO_AVANCAR,
+	MOTOR_HIDRAULICO_RECUAR,
+
+	ERRO_COMANDO_MOTOR_HIDRAULICO
+};
+
+enum STATUS_ENCHIMENTO {
+	ENCHIMENTO_EM_CURSO = 1,
+	ENCHIMENTO_STAND_BY
+};
+
+enum STATUS_SENSOR_ROSCA {
+	SENSOR_ROSCA_SEM_MATERIAL,
+	SENSOR_ROSCA_COM_MATERIAL
+};
+
+enum STATUS_MOTOR_HIDRAULICO {
+	MOTOR_HIDRAULICO_PARADO,
+	MOTOR_HIDRAULICO_AVANCANDO,
+	MOTOR_HIDRAULICO_RECUANDO
+};
+
+enum SATUS_GNSS {
+	GNSS_OK,
+	GNSS_SEM_POSICAO,
+	GNSS_FALHA
+};
+
+enum SEMENTES_PLMUG {
+	SOJA,
+	AVEIA_BRANCA,
+	AVEIA_PRETA,
+	TRIGO,
+	MILHO,
+	FEIJAO,
+	ARROZ,
+	MILHETO,
+	AZEVEM,
+	SORGO
+};
+
+typedef struct {
+	uint16_t latitudeInteiro;
+	uint32_t latitudeDecimal;
+	uint8_t	 isNorte;
+	uint16_t longitudeInteiro;
+	uint32_t longitudeDecimal;
+	uint8_t	 isLeste;
+} PosicaoGPSTypedef;
+
+extern CAN_HandleTypeDef hcan1;
+extern I2C_HandleTypeDef hi2c1;
+extern RTC_HandleTypeDef hrtc;
+extern UART_HandleTypeDef huart8;
+extern UART_HandleTypeDef huart1;
+extern UART_HandleTypeDef huart2;
+extern UART_HandleTypeDef huart6;
+
+extern CAN_TxHeaderTypeDef	canTxHeader;
+extern CAN_RxHeaderTypeDef	canRxHeader;
+
+extern PosicaoGPSTypedef
+	posicaoAtual;
+
+extern uint8_t
+	flagPacoteCAN,
+	flagEnviaPacoteCAN,
+	flagPacoteIHM,
+	flagPacoteGNSS,
+	flagPacotePLMUG,
+	flagLedCAN1,
+	flagLedIHM,
+
+	flagEnchimento,
+	flagMotorRosca,
+
+	flagEmergencia1,
+	flagEmergencia2,
+	flagFalhaModuloPotencia,
+	flagFalhaMotorCAN,
+	flagFalhaPLMUG;
+
+extern uint8_t
+	comandoMotorHidraulico,
+
+	statusSensorRosca,
+	statusMotorHidraulico,
+	statusGNSS,
+
+	tipoSementePLMUG;
+
+extern uint16_t
+	temperatura,
+	umidade,
+
+	velocidadeMotorHidraulicoPercentual,
+	velocidadeMotorHidraulico;
+
+extern uint32_t
+	canTxMailbox,
+
+	totalizadorMaterial;
+
+
+extern uint8_t
+	canTxBuffer[8],
+	canRxBuffer[8];
+
+extern char
+	bufferIHM[TAMANHO_BUFFER_IHM],
+	bufferEnviaIHM[TAMANHO_BUFFER_IHM],
+
+	bufferGNSS[TAMANHO_BUFFER_GNSS],
+
+	bufferPLMUG[TAMANHO_BUFFER_PLMUG],
+	bufferEnviaPLMUG[TAMANHO_BUFFER_PLMUG];
+
+#endif /* INC_GLOBAL_H_ */
