@@ -87,8 +87,11 @@ uint8_t
 	flagEnchimento = false,
 	flagMotorRosca = false,
 
+  flagEmergencia = false,
 	flagEmergencia1 = false,
 	flagEmergencia2 = false,
+  flagMembrana1 = false,
+  flagMembrana2 = false,
 	flagFalhaModuloPotencia = false,
 	flagFalhaMotorCAN = false,
 	flagFalhaPLMUG = false;
@@ -332,6 +335,8 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    leituraEntradasDigitais();
+
     if(flagEnviaPacoteCAN) {
     	flagEnviaPacoteCAN = false;
       enviaPacoteCAN();

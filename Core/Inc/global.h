@@ -151,8 +151,11 @@ extern uint8_t
 	flagEnchimento,
 	flagMotorRosca,
 
+	flagEmergencia,
 	flagEmergencia1,
 	flagEmergencia2,
+	flagMembrana1,
+	flagMembrana2,
 	flagFalhaModuloPotencia,
 	flagFalhaMotorCAN,
 	flagFalhaPLMUG;
