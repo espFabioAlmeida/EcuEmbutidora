@@ -20,14 +20,25 @@ void enviaRespostaIHM(uint8_t comando) {
         case 1:
             converteGPSGoogleMaps();
 
-            if(flagEnchimento) { //status enchimento
+            //status operação
+            if(flagEnchimento) {
                 strcat(bufferEnviaIHM, "1,");
             }
             else {
                 strcat(bufferEnviaIHM, "2,");
             }
+            sprintfIHM(flagMotorRosca, 0);
+            strcat(bufferEnviaIHM, ",");
+            sprintfIHM(statusSensorRosca, 0);
+            strcat(bufferEnviaIHM, ",");
+            sprintfIHM(comandoMotorHidraulico, 0); //feedback do comando
+            strcat(bufferEnviaIHM, ",");
+            sprintfIHM(statusMotorHidraulico, 0); //sentido do acionamento do motor
+            strcat(bufferEnviaIHM, ",");
 
             //variaveis gerais
+            sprintfIHM(tipoSementePLMUG, 0);
+            strcat(bufferEnviaIHM, ",");
             sprintfIHM(temperatura, 0);
             strcat(bufferEnviaIHM, ",");
             sprintfIHM(umidade, 0);
