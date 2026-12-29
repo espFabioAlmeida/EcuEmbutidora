@@ -336,6 +336,7 @@ int main(void)
   while (1)
   {
     leituraEntradasDigitais();
+    acionamentoReles();
 
     if(flagEnviaPacoteCAN) {
     	flagEnviaPacoteCAN = false;
