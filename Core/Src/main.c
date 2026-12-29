@@ -338,6 +338,8 @@ int main(void)
     leituraEntradasDigitais();
     acionamentoReles();
 
+    acionamentoMotorHidraulico();
+
     if(flagEnviaPacoteCAN) {
     	flagEnviaPacoteCAN = false;
       enviaPacoteCAN();
