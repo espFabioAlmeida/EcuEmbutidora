@@ -73,6 +73,9 @@ CoordenadasTypeDef
 DataHoraGNSSTypeDef
 	dataHoraAtualGNSS;
 
+RTC_DateTypeDef sDate;
+RTC_TimeTypeDef sTime;
+
 uint8_t
 	flagPacoteCAN = false,
 	flagEnviaPacoteCAN = false,
@@ -356,6 +359,8 @@ int main(void)
     recebePLMUG();
 
     recebeGNSS();
+
+    recebeIHM();
 
     /* USER CODE END WHILE */
 

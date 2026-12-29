@@ -34,7 +34,7 @@ uint16_t incrementaDecrementa(uint16_t valor, uint16_t minimo, uint16_t maximo, 
 /*==============================================================================
 C++ INDEX OF
 ==============================================================================*/
-signed int indexOf(char stringIn[], char stringComparacao[]) {
+int16_t indexOf(char stringIn[], char stringComparacao[]) {
 	uint8_t encontrado = false;
 	for(uint16_t i = 0; i < strlen(stringIn); i ++) {
 		if(stringIn[i] == stringComparacao[0]) {

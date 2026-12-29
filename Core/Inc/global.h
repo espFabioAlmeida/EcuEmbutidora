@@ -85,7 +85,9 @@ enum SEMENTES_PLMUG {
 	ARROZ,
 	MILHETO,
 	AZEVEM,
-	SORGO
+	SORGO,
+
+	ERRO_SEMENTES_PLMUG
 };
 
 typedef struct {
@@ -136,6 +138,9 @@ extern CoordenadasTypeDef
 
 extern DataHoraGNSSTypeDef
 	dataHoraAtualGNSS;
+
+extern RTC_DateTypeDef sDate;
+extern RTC_TimeTypeDef sTime;
 
 extern uint8_t
 	flagPacoteCAN,
@@ -191,7 +196,6 @@ extern uint32_t
  	materialPorSegundo,
 	totalizadorMaterial,
 	totalizadorMaterialGramas;
-
 
 extern uint8_t
 	canTxBuffer[8],
