@@ -75,6 +75,7 @@ uint8_t
 	flagPacotePLMUG = false,
 	flagLedCAN1 = false,
 	flagLedIHM = false,
+  flagLedPLMUG = false,
 
 	flagEnchimento = false,
 	flagMotorRosca = false,
@@ -92,7 +93,9 @@ uint8_t
 	statusMotorHidraulico = MOTOR_HIDRAULICO_PARADO,
 	statusGNSS = GNSS_SEM_POSICAO,
 
-	tipoSementePLMUG = SOJA;
+	tipoSementePLMUG = SOJA,
+
+  contadorTimeoutModuloPotencia = TIMEOUT_REDE_CAN;
 
 uint16_t
 	temperatura = 20,
@@ -311,6 +314,13 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    if(flagEnviaPacoteCAN) {
+    	flagEnviaPacoteCAN = false;
+      enviaPacoteCAN();
+    }
+    recebePacoteCAN();
+
+
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */

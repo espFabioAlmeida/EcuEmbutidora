@@ -24,7 +24,7 @@ enum BOOL {
 
 #define MINIMO_VELOCIDADE_MOTOR			100
 
-#define TIMEOUT_MODULO_POTENCIA			10
+#define TIMEOUT_REDE_CAN				10
 #define TIMEOUT_CALIBRACAO_MATERIAL		600
 #define TIMEOUT_FALHA_ESTEIRA			5
 
@@ -119,6 +119,7 @@ extern uint8_t
 	flagPacotePLMUG,
 	flagLedCAN1,
 	flagLedIHM,
+	flagLedPLMUG,
 
 	flagEnchimento,
 	flagMotorRosca,
@@ -136,7 +137,9 @@ extern uint8_t
 	statusMotorHidraulico,
 	statusGNSS,
 
-	tipoSementePLMUG;
+	tipoSementePLMUG,
+
+	contadorTimeoutModuloPotencia;
 
 extern uint16_t
 	temperatura,

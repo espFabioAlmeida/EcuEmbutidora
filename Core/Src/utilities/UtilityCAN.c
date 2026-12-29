@@ -12,25 +12,21 @@ CONSTANTES
 const uint32_t ECU_VLV_ADDRESS_PACK1 = 0x1BB81A01;
 const uint32_t ECU_VLV_ADDRESS_PACK2 = 0x1BB81A02; //não utilizado aqui
 const uint32_t ECU_VLV_ADDRESS_PACK3 = 0x1BB81A03;
+const uint32_t MODULO_POTENCIA_ADD0 = 0x1E30FC90;
 /*==============================================================================
 RECEBE PACOTE CAN
 ==============================================================================*/
 void recebePacoteCAN() {
-	/*uint32_t enderecoPadraoModuloPotencia = MODULO_POTENCIA_ADD0;
-	if(flagPacoteCAN) { //Não há dados a serem recebidos
+	if(flagPacoteCAN) {
 		flagPacoteCAN = false;
 
-		for(uint8_t i = 0; i < QUANTIDADE_MAXIMA_MODULOS; i ++) {
-			enderecoPadraoModuloPotencia = MODULO_POTENCIA_ADD0 + i;
-
-			if(enderecoPadraoModuloPotencia == canRxHeader.ExtId) {
-				frequenciaModulo[i] = make16(canRxBuffer[4], canRxBuffer[3]);
-				contadorModuloOffline[i] = TIMEOUT_MODULO_POTENCIA;
-				i = 0xFE;
-				flagLedCAN1 = true;
-			}
+		if(canRxHeader.ExtId == MODULO_POTENCIA_ADD0) {
+			flagLedCAN1 = true;
+			contadorTimeoutModuloPotencia = TIMEOUT_REDE_CAN;
+			//Nao há dados para serem tratados, apenas verifica a presença do módulo
 		}
-	}*/
+		//CAN MOTOR V3 não envia pacotes
+	}
 }
 /*==============================================================================
 ENVIA PACOTE CAN

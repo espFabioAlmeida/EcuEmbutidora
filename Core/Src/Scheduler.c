@@ -47,6 +47,14 @@ void tarefas100ms() {
 		on(LED_IHM_GPIO_Port, LED_IHM_Pin);
 	}
 
+	if(flagLedPLMUG) {
+		off(LED_PLMUG_GPIO_Port, LED_PLMUG_Pin);
+		flagLedPLMUG = false;
+	}
+	else {
+		on(LED_PLMUG_GPIO_Port, LED_PLMUG_Pin);
+	}
+
 	conta500ms ++;
 	if(conta500ms >= 5) {
 		conta500ms = 0;
@@ -59,6 +67,9 @@ TAREFAS 1s
 void tarefas1s() {
 	toggle(LED_CPU_GPIO_Port, LED_CPU_Pin);
 
+	if(contadorTimeoutModuloPotencia) {
+		contadorTimeoutModuloPotencia --;
+	}
 }
 /*==============================================================================
 SCHEDULER
