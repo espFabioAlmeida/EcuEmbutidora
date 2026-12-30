@@ -7,6 +7,30 @@
 #include "main.h"
 #include "global.h"
 /*==============================================================================
+SALVAR O TOTALIZADOR DO BACKUPS REGISTERS
+==============================================================================*/
+void salvarTotalizadorBackupsRegisters() {
+	HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, totalizadorMaterial);
+}
+/*==============================================================================
+LEITURA DOS BACKUPS REGISTERS, DENTRO DO RTC
+==============================================================================*/
+void leituraBackupsRegisters() {
+	// Esses backups são posições de 32bits que ficam salvas na SRAM do RTC e mantidas com a bateria
+	totalizadorMaterial = HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR1);
+}
+/*==============================================================================
+VERIFICA INICIALIZAÇÃO DO BACKUPS REGISTERS
+==============================================================================*/
+void verificaInicializacaoBackupsRegisters() {
+    if(HAL_RTCEx_BKUPRead(&hrtc, RTC_BKP_DR0) != 0x0A) {
+		HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, 0x0A);
+
+		totalizadorMaterial = 0;
+        salvarTotalizadorBackupsRegisters();        
+    }
+}
+/*==============================================================================
 WRITE RTC
 ==============================================================================*/
 void writeRTC(uint8_t hour, uint8_t minute, uint8_t second,

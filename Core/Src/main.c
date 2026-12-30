@@ -327,6 +327,8 @@ int main(void)
 
   verificaEeprom();
   readEeprom();
+  verificaInicializacaoBackupsRegisters();
+  leituraBackupsRegisters();
 
   zeraDadosGNSS();
   converteGPSGoogleMaps();

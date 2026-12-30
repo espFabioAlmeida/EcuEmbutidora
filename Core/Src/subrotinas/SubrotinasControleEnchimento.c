@@ -16,6 +16,7 @@ void incrementaTotalizador() { //Deve chamar a função a cada 1s
         if(totalizadorMaterialGramas >= 1000) {
             totalizadorMaterial += totalizadorMaterialGramas / 1000;
             totalizadorMaterialGramas %= 1000;
+            salvarTotalizadorBackupsRegisters();
         }
     }
 }
@@ -25,6 +26,7 @@ ZERA O TOTALIZADOR
 void zeraTotalizador() {
     totalizadorMaterial = 0;
     totalizadorMaterialGramas = 0;
+    salvarTotalizadorBackupsRegisters();
 }
 /*==============================================================================
 CALCULA ACIONAMENTO MOTOR HIDRAULICO
